@@ -375,10 +375,16 @@
     background:radial-gradient(circle,rgba(55,138,221,.5),transparent 70%)}
   .cta-box h2{font-size:32px;margin-bottom:14px;position:relative}
   .cta-box p{color:#c8d6ec;margin-bottom:28px;position:relative}
-  .cta-box .hero-cta{position:relative;justify-content:center;flex-direction:column;align-items:center}
-  .dl-group{display:flex;flex-direction:column;gap:14px;width:100%;max-width:360px;margin:0 auto}
-  .dl-group + .dl-group{margin-top:24px}
-  .dl-group-title{margin:0 0 4px;font-size:13px;font-weight:600;letter-spacing:.12em;color:#9fb0d0;text-align:center}
+  .cta-box .hero-cta{position:relative;justify-content:center}
+  .dl-cols{display:flex;gap:22px;width:100%;max-width:780px;margin:0 auto;flex-wrap:wrap}
+  .dl-card{flex:1 1 300px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:26px 24px;text-align:center}
+  .dl-card.recommend{border-color:rgba(55,138,221,.55);box-shadow:0 12px 34px -18px rgba(55,138,221,.65)}
+  .dl-card-h{display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px;font-weight:700;color:#eaf1fb;margin-bottom:3px}
+  .dl-card-sub{font-size:12.5px;color:#90a3c4;margin-bottom:20px}
+  .dl-badge{font-size:11px;font-weight:600;color:#fff;background:var(--brand);border-radius:999px;padding:2px 9px;margin-left:2px}
+  .dl-card .btn{display:flex;align-items:center;justify-content:center;width:100%;margin-top:12px}
+  .dl-card .btn:first-of-type{margin-top:0}
+  .dl-card .btn svg{width:17px;height:17px;margin-right:7px;flex:none}
 
   footer{border-top:1px solid var(--border);padding:44px 0;color:var(--muted);font-size:14px}
   .foot-inner{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
@@ -697,7 +703,17 @@
         <div class="tl-item is-latest">
           <span class="tl-dot"></span>
           <div class="tl-card">
-            <div class="tl-head"><span class="tl-ver">v0.7.7</span><span class="tl-date">2026.11</span><span class="tl-badge">最新</span></div>
+            <div class="tl-head"><span class="tl-ver">v0.7.8</span><span class="tl-date">2026.12</span><span class="tl-badge">最新</span></div>
+            <ul>
+              <li><b>修复 macOS 双击 .md 打开的不是目标文件</b>：应用未运行时双击关联文件，码克冷启动会打开上次会话的文件或欢迎页；现在会正确打开并激活双击的目标文件</li>
+              <li><b>根因与修复</b>：macOS 在启动完成前就投递「打开文件」事件，目标文件先入待打开队列，随后启动参数登记用空列表把它覆盖了；队列改为只追加不覆盖</li>
+            </ul>
+          </div>
+        </div>
+        <div class="tl-item">
+          <span class="tl-dot"></span>
+          <div class="tl-card">
+            <div class="tl-head"><span class="tl-ver">v0.7.7</span><span class="tl-date">2026.11</span></div>
             <ul>
               <li><b>文件关联只留 .md / .mh</b>：安装器不再把代码、图片、PDF、HTML 等 280+ 个扩展名写进注册表；双击 .bat / .cmd / .js / .vbs / .ps1 由系统解释执行，不再被编辑器接管</li>
               <li><b>升级自动清理</b>：已装旧版的机器升级时，按「默认值等于裸扩展名」精确识别旧版写入的关联并删除，系统默认与 WPS 等其它软件写入的关联不受影响</li>
@@ -1153,17 +1169,22 @@
       <h2>现在就开始书写</h2>
       <p>支持 Windows / macOS，体积小巧，开箱即用。</p>
       <div class="hero-cta">
-        <div class="dl-group">
-          <p class="dl-group-title">官网下载</p>
-          <a href="https://mkdown.shenco.wang/setup/Mkdown_0.7.7_x64-setup.exe" class="btn btn-primary">Windows 版</a>
-          <a href="https://mkdown.shenco.wang/setup/Mkdown_0.7.7_aarch64-apple-darwin.dmg" class="btn btn-ghost mac-hit" style="color:#fff;border-color:rgba(255,255,255,.35)">macOS 版（Apple 芯片）</a>
-          <a href="https://mkdown.shenco.wang/setup/Mkdown_0.7.7_x86_64-apple-darwin.dmg" class="btn btn-ghost mac-hit" style="color:#fff;border-color:rgba(255,255,255,.35)">macOS 版（Intel）</a>
-        </div>
-        <div class="dl-group">
-          <p class="dl-group-title">GitHub 下载</p>
-          <a href="https://github.com/gggaiitx/mkdown-site/releases/download/v0.7.7/Mkdown_0.7.7_x64-setup.exe" class="btn btn-ghost" style="color:#fff;border-color:rgba(255,255,255,.35)">Windows 版</a>
-          <a href="https://github.com/gggaiitx/mkdown-site/releases/download/v0.7.7/Mkdown_0.7.7_aarch64-apple-darwin.dmg" class="btn btn-ghost mac-hit" style="color:#fff;border-color:rgba(255,255,255,.35)">macOS 版（Apple 芯片）</a>
-          <a href="https://github.com/gggaiitx/mkdown-site/releases/download/v0.7.7/Mkdown_0.7.7_x86_64-apple-darwin.dmg" class="btn btn-ghost mac-hit" style="color:#fff;border-color:rgba(255,255,255,.35)">macOS 版（Intel）</a>
+        <div class="dl-cols">
+          <div class="dl-card recommend">
+            <div class="dl-card-h">官网下载<span class="dl-badge">推荐</span></div>
+            <div class="dl-card-sub">官方高速镜像 · 直连下载</div>
+            <a href="https://mkdown.shenco.wang/setup/Mkdown_0.7.8_x64-setup.exe" class="btn btn-primary">Windows 版</a>
+            <a href="https://mkdown.shenco.wang/setup/Mkdown_0.7.8_aarch64-apple-darwin.dmg" class="btn btn-ghost mac-hit" style="color:#fff;border-color:rgba(255,255,255,.35)">macOS 版（Apple 芯片）</a>
+            <a href="https://mkdown.shenco.wang/setup/Mkdown_0.7.8_x86_64-apple-darwin.dmg" class="btn btn-ghost mac-hit" style="color:#fff;border-color:rgba(255,255,255,.35)">macOS 版（Intel）</a>
+          </div>
+          <div class="dl-card">
+            <div class="dl-card-h">GitHub 下载</div>
+            <div class="dl-card-sub">开源仓库 · 全部版本与平台</div>
+            <a href="https://github.com/gggaiitx/mkdown-site/releases" target="_blank" rel="noopener" class="btn btn-ghost" style="color:#fff;border-color:rgba(255,255,255,.35)">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.37.5 0 5.78 0 12.29c0 5.21 3.44 9.63 8.21 11.19.6.11.82-.25.82-.57 0-.28-.01-1.02-.02-2.01-3.34.72-4.04-1.58-4.04-1.58-.55-1.36-1.34-1.73-1.34-1.73-1.09-.73.08-.72.08-.72 1.2.08 1.84 1.22 1.84 1.22 1.07 1.8 2.81 1.28 3.5.98.11-.76.42-1.28.76-1.58-2.67-.3-5.47-1.31-5.47-5.83 0-1.29.46-2.34 1.23-3.16-.13-.3-.54-1.5.1-3.12 0 0 1.01-.32 3.3 1.21.96-.26 1.98-.39 3-.4 1.02.01 2.04.14 3 .4 2.28-1.53 3.29-1.21 3.29-1.21.64 1.62.23 2.82.11 3.12.77.82 1.23 1.87 1.23 3.16 0 4.53-2.8 5.53-5.47 5.82.43.36.81 1.08.81 2.17 0 1.58-.01 2.85-.01 3.23 0 .31.21.68.82.56C20.57 21.92 24 17.5 24 12.29 24 5.78 18.63.5 12 .5z"></path></svg>
+              GitHub Releases
+            </a>
+          </div>
         </div>
       </div>
       <div class="mac-tip">
