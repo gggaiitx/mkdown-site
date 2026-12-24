@@ -48,8 +48,8 @@ fn grant_for_files(app: &tauri::AppHandle, files: &[String]) {
 }
 
 /// 「打开方式」文件的统一派发：Windows 的命令行 / 单实例转发、macOS 的 Apple Event
-/// 共用这一条。前端监听器还没注册时先入队（挂载后经 take_pending_open_args 取走），
-/// 否则启动瞬间到达的文件会被事件循环静默丢弃。
+/// 共用这一条。窗口尚未创建（macOS 冷启动 Opened 早于 setup）或前端监听器还没注册时
+/// 先入队（挂载后经 take_pending_open_args 取走），否则启动瞬间到达的文件会被事件循环静默丢弃。
 fn dispatch_open_files(app: &tauri::AppHandle, files: Vec<String>) {
     if files.is_empty() {
         return;
@@ -167,14 +167,21 @@ pub fn run() -> tauri::Result<()> {
                 }
             }
 
-            // 「打开方式」/ 双击关联文件：解析启动参数里的文件路径。
+            // 「打开方式」/ 双击关联文件：解析启动参数里的文件路径（Windows）。
             // 这一批保持同步：授权必须赶在前端 take_pending_open_args 取件之前落定，
             // 且参数里的文件由资源管理器递交、必然存在，不会踩路径解析超时。
             // 前端挂载后经 take_pending_open_args 取走，不在 setup 里直接 emit——
             // webview 页面此时多半还没注册监听。
+            //
+            // ★ 只追加、不覆盖：macOS 冷启动双击文件时，Apple Event（RunEvent::Opened）
+            // 先于 applicationDidFinishLaunching 到达，此时 setup 还没跑，文件已由
+            // dispatch_open_files 入队；这里若覆盖式写入（而 argv 在 macOS 下为空），
+            // 会把目标文件清掉，前端只剩会话恢复/欢迎页——「打开的不是目标文件」。
             let files = collect_file_args(&std::env::args().collect::<Vec<String>>());
-            grant_for_files(app.handle(), &files);
-            app.state::<state::AppState>().set_pending_open(files);
+            if !files.is_empty() {
+                grant_for_files(app.handle(), &files);
+                app.state::<state::AppState>().extend_pending_open(files);
+            }
 
             // 预览临时文档（HTML 预览落盘的明文副本）不跨会话留存；目录不存在时只是一次 stat
             commands::preview_cmd::prune_at_startup(app.handle());
@@ -237,7 +244,8 @@ pub fn run() -> tauri::Result<()> {
 
     app.run(|app, event| {
         // macOS「用…打开」/ 双击关联文件走 Apple Event，文件以 file:// URL 递交。
-        // 默认的 Builder::run 用空回调把它丢掉——窗口照开、文件不开，正是这个 bug。
+        // 冷启动时该事件先于 RunEvent::Ready（setup / 建窗）到达：此时窗口还不存在，
+        // dispatch_open_files 只入队，前端挂载后经 take_pending_open_args 取走。
         #[cfg(target_os = "macos")]
         if let tauri::RunEvent::Opened { urls } = event {
             focus_main_window(app);

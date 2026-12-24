@@ -87,10 +87,12 @@ impl AppState {
         token
     }
 
-    /// 存入启动参数解析出的待打开文件（覆盖式：启动时只解析一次）
-    pub fn set_pending_open(&self, files: Vec<String>) {
+    /// 追加启动参数解析出的待打开文件（只追加，不覆盖）。
+    /// macOS 冷启动双击关联文件时，Apple Event（RunEvent::Opened）先于 `setup` 到达，
+    /// 文件已由 `stage_open_files` 入队；`setup` 再登记 argv 解析结果时不能清掉它。
+    pub fn extend_pending_open(&self, files: Vec<String>) {
         if let Ok(mut slot) = self.pending_open.write() {
-            slot.files = files;
+            slot.files.extend(files);
         }
     }
 
@@ -185,6 +187,31 @@ mod tests {
         );
         assert!(state.stage_open_files(vec!["c.txt".into()]), "就绪后应走事件派发");
         assert!(state.take_pending_open().is_empty(), "就绪后到达的文件不得再入队");
+    }
+
+    #[test]
+    fn startup_argv_merge_preserves_early_apple_event_file() {
+        // macOS 冷启动：openURLs 先于 applicationDidFinishLaunching → 先于 setup 到达并入队
+        let state = AppState::default();
+        assert!(
+            !state.stage_open_files(vec!["/Users/demo/目标.md".into()]),
+            "前端未就绪：Opened 递交的文件先入队"
+        );
+        // setup 里 collect_file_args(argv) 在 macOS 下为空，追加不得清掉已入队的文件
+        state.extend_pending_open(Vec::new());
+        assert_eq!(
+            state.take_pending_open(),
+            vec!["/Users/demo/目标.md".to_string()],
+            "setup 之后取件必须仍是 Apple Event 递交的目标文件"
+        );
+    }
+
+    #[test]
+    fn startup_argv_files_are_appended() {
+        // Windows：启动参数里的文件由 setup 入队，随后前端取走
+        let state = AppState::default();
+        state.extend_pending_open(vec!["C:\\docs\\a.md".into()]);
+        assert_eq!(state.take_pending_open(), vec!["C:\\docs\\a.md".to_string()]);
     }
 
     #[test]
